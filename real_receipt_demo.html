@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Receipt Analyzer - Real Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1f77b4 0%, #2e8b57 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .upload-section {
+            border: 2px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 30px;
+            background: #f8f9fa;
+        }
+        
+        .upload-btn {
+            background: #1f77b4;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+        
+        .upload-btn:hover {
+            background: #155a8a;
+            transform: translateY(-2px);
+        }
+        
+        .demo-btn {
+            background: #28a745;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .demo-btn:hover {
+            background: #1e7e34;
+            transform: translateY(-2px);
+        }
+        
+        .walmart-btn {
+            background: #0071ce;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        
+        .walmart-btn:hover {
+            background: #004c91;
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            display: none;
+        }
+        
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section h2 {
+            color: #1f77b4;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+        
+        .chart-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        
+        .table th, .table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .table th {
+            background: #1f77b4;
+            color: white;
+        }
+        
+        .table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .insight-box {
+            background: #e8f4fd;
+            border-left: 4px solid #1f77b4;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .ai-advice {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .anomaly-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+        
+        .receipt-image {
+            max-width: 400px;
+            margin: 20px auto;
+            display: block;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧾 AI-Powered Receipt Analyzer</h1>
+            <p>Extract insights from your receipts with AI-powered analysis</p>
+        </div>
+        
+        <div class="content">
+            <div class="upload-section">
+                <h3>📤 Choose Demo Type</h3>
+                <p style="margin: 10px 0; color: #666;">See how the analyzer processes different types of receipts</p>
+                
+                <button class="demo-btn" onclick="showSupermarketDemo()">
+                    🛒 Supermarket Demo
+                </button>
+                
+                <button class="walmart-btn" onclick="showWalmartDemo()">
+                    🏪 Walmart Receipt Demo
+                </button>
+                
+                <button class="upload-btn" onclick="showRestaurantDemo()">
+                    🍕 Restaurant Demo
+                </button>
+            </div>
+            
+            <div id="results" class="results">
+                <!-- Receipt Image -->
+                <div class="section">
+                    <img id="receiptImage" class="receipt-image" alt="Receipt Image">
+                </div>
+                
+                <!-- Metrics -->
+                <div class="metrics">
+                    <div class="metric-card">
+                        <div class="metric-value" id="totalSpending">$0.00</div>
+                        <div class="metric-label">Total Spending</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="itemCount">0</div>
+                        <div class="metric-label">Items Purchased</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="categoryCount">0</div>
+                        <div class="metric-label">Categories</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="merchant">Unknown</div>
+                        <div class="metric-label">Merchant</div>
+                    </div>
+                </div>
+                
+                <!-- Charts -->
+                <div class="chart-container">
+                    <div class="chart-box">
+                        <h3>Spending Distribution</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div class="chart-box">
+                        <h3>Category Comparison</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Category Table -->
+                <div class="section">
+                    <h2>📈 Spending by Category</h2>
+                    <table class="table" id="categoryTable">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Percentage</th>
+                                <th>Items</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                
+                <!-- Items Table -->
+                <div class="section">
+                    <h2>🛍️ Item Details</h2>
+                    <table class="table" id="itemsTable">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+                
+                <!-- Insights -->
+                <div class="section">
+                    <h2>💡 Key Insights</h2>
+                    <div id="insights"></div>
+                </div>
+                
+                <!-- Anomalies -->
+                <div class="section">
+                    <h2>⚠️ Spending Anomalies</h2>
+                    <div id="anomalies"></div>
+                </div>
+                
+                <!-- AI Advice -->
+                <div class="section">
+                    <h2>🤖 AI Financial Advice</h2>
+                    <div class="ai-advice" id="aiAdvice">
+                        Loading AI recommendations...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let pieChart = null;
+        let barChart = null;
+        
+        function showWalmartDemo() {
+            const walmartData = {
+                receipt_info: {
+                    merchant: 'Walmart',
+                    date: '2017-07-25',
+                    total: 42.37,
+                    item_count: 14
+                },
+                items: [
+                    {name: 'REDUCED TO CLEAR CHSYBACBREAD', price: 2.31, category: 'bakery', quantity: 1},
+                    {name: 'REDUCED TO CLEAR CHSY BREADST', price: 2.11, category: 'bakery', quantity: 1},
+                    {name: 'REDUCED TO CLEAR CHSY BREADST', price: 2.11, category: 'bakery', quantity: 1},
+                    {name: 'POTATO WEDGE', price: 3.34, category: 'produce', quantity: 1},
+                    {name: 'COOKIES', price: 2.98, category: 'snacks', quantity: 1},
+                    {name: 'BBQ CHUNKS', price: 6.76, category: 'meat', quantity: 1},
+                    {name: 'COLE SLAW', price: 2.17, category: 'produce', quantity: 1},
+                    {name: 'DONUT HOLES', price: 2.98, category: 'bakery', quantity: 1},
+                    {name: 'BANANAS', price: 0.58, category: 'produce', quantity: 1},
+                    {name: 'SINGLE ROLL', price: 1.98, category: 'household', quantity: 1},
+                    {name: 'RUCK SACK', price: 3.72, category: 'household', quantity: 1},
+                    {name: 'RUCK SACK', price: 3.72, category: 'household', quantity: 1},
+                    {name: 'RUCK SACK', price: 3.72, category: 'household', quantity: 1},
+                    {name: 'NOTEBOOK', price: 1.97, category: 'other', quantity: 1}
+                ],
+                category_summary: {
+                    categories: {
+                        bakery: {total: 9.51, percentage: 22.44, item_count: 4},
+                        produce: {total: 6.09, percentage: 14.37, item_count: 3},
+                        snacks: {total: 2.98, percentage: 7.03, item_count: 1},
+                        meat: {total: 6.76, percentage: 15.96, item_count: 1},
+                        household: {total: 13.14, percentage: 31.01, item_count: 4},
+                        other: {total: 1.97, percentage: 4.65, item_count: 1}
+                    },
+                    total_spending: 42.37,
+                    total_items: 14
+                },
+                insights: [
+                    "Your highest spending category is Household at $13.14 (31.01% of total)",
+                    "You purchased 3 identical RUCK SACK items - consider bulk buying discounts",
+                    "Bakery items represent 22.44% of your spending with 4 items",
+                    "Your spending is well-distributed across 6 categories",
+                    "Produce items are budget-friendly with 3 items for $6.09"
+                ],
+                llm_advice: `Based on your Walmart receipt analysis:
+
+1. **BUDGET INSIGHTS**: Your household purchases (RUCK SACKs) represent the largest expense at 31%. Consider if these are one-time purchases or recurring needs.
+
+2. **MONEY-SAVING TIPS**: 
+   - Look for bulk discounts on household items
+   - Reduced-to-clear bakery items saved you money - continue checking for deals
+   - Bananas at $0.58 are great value - consider more produce purchases
+
+3. **SPENDING PATTERNS**: Your mix of food (57%) and household items (31%) shows balanced shopping. The multiple identical items suggest stocking up.
+
+4. **RECOMMENDATIONS**: 
+   - Set a monthly household budget
+   - Compare prices on bulk purchases
+   - Continue taking advantage of clearance items`,
+                anomalies: [
+                    {
+                        type: 'duplicate_purchase',
+                        item: {name: 'RUCK SACK', price: 3.72},
+                        reason: 'Purchased 3 identical items - consider bulk pricing'
+                    },
+                    {
+                        type: 'value_purchase',
+                        item: {name: 'BANANAS', price: 0.58},
+                        reason: 'Excellent value at $0.58 for fresh produce'
+                    }
+                ]
+            };
+            
+            document.getElementById('receiptImage').src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y4ZjlmYSIvPgogIDx0ZXh0IHg9IjIwMCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMwMDcxY2UiPldBTFRBUlQ8L3RleHQ+CiAgPHRleHQgeD0iMjAwIiB5PSI2MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNjY2Ij4wNy8yNS8xNyAxODo0Mzo1MzwvdGV4dD4KICA8bGluZSB4MT0iNTAiIHkxPSI4MCIgeDI9IjM1MCIgeTI9IjgwIiBzdHJva2U9IiNkZGQiLz4KICA8dGV4dCB4PSI1MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMzMzMiPlJFRFVDRUQgVE8gQ0xFQVIgQ0hTWUJBQ0JSRUFELi4uJDIuMzE8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjEyMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5SRURVQ0VEIFRPIENMRUFSIENIU1kgQlJFQURTVC4uLiQyLjExPC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzMzMyI+UkVESUNFRCBUTyDQkUVBUiBDSFNZIEJSRUFEU1QuLi4kMi4xMTwvdGV4dD4KICA8dGV4dCB4PSI1MCIgeT0iMTYwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMzMzMiPlBPVEFUTyBXRURHRS4uLi4uLi4uLi4uLi4uLi4uJDMuMzQ8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5DT09LSUVTLi4uLi4uLi4uLi4uLi4uLi4uLi4kMi45ODwvdGV4dD4KICA8dGV4dCB4PSI1MCIgeT0iMjAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMzMzMiPkJCUSBDSFVOS1MuLi4uLi4uLi4uLi4uLi4uLi4kNi43NjwvdGV4dD4KICA8bGluZSB4MT0iNTAiIHkxPSIyMjAiIHgyPSIzNTAiIHkyPSIyMjAiIHN0cm9rZT0iI2RkZCIvPgogIDx0ZXh0IHg9IjUwIiB5PSIyNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMzMzMiPlNVQlRPVEFMOiAkNDAuNDU8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmaWxsPSIjMzMzIj5UQVggICAgICAgICAgICAgICAkMS45MjwvdGV4dD4KICA8dGV4dCB4PSI1MCIgeT0iMjgwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjMDA3MWNlIj5UT1RBTDogICAgICAgICAgICQ0Mi4zNzwvdGV4dD4KPC9zdmc+';
+            
+            displayResults(walmartData);
+        }
+        
+        function showSupermarketDemo() {
+            const supermarketData = {
+                receipt_info: {
+                    merchant: 'SuperMart Grocery Store',
+                    date: '2024-01-15',
+                    total: 67.43,
+                    item_count: 8
+                },
+                items: [
+                    {name: 'Organic Milk', price: 4.99, category: 'dairy', quantity: 1},
+                    {name: 'Whole Wheat Bread', price: 3.49, category: 'bakery', quantity: 1},
+                    {name: 'Chicken Breast', price: 12.99, category: 'meat', quantity: 1},
+                    {name: 'Fresh Apples', price: 5.99, category: 'produce', quantity: 1},
+                    {name: 'Greek Yogurt', price: 6.99, category: 'dairy', quantity: 2},
+                    {name: 'Premium Coffee', price: 15.99, category: 'beverages', quantity: 1},
+                    {name: 'Potato Chips', price: 3.99, category: 'snacks', quantity: 2},
+                    {name: 'Ice Cream', price: 7.99, category: 'frozen', quantity: 1}
+                ],
+                category_summary: {
+                    categories: {
+                        dairy: {total: 11.98, percentage: 17.8, item_count: 2},
+                        bakery: {total: 3.49, percentage: 5.2, item_count: 1},
+                        meat: {total: 12.99, percentage: 19.3, item_count: 1},
+                        produce: {total: 5.99, percentage: 8.9, item_count: 1},
+                        beverages: {total: 15.99, percentage: 23.7, item_count: 1},
+                        snacks: {total: 3.99, percentage: 5.9, item_count: 1},
+                        frozen: {total: 7.99, percentage: 11.9, item_count: 1}
+                    },
+                    total_spending: 67.43,
+                    total_items: 8
+                },
+                insights: [
+                    "Your highest spending category is Beverages at $15.99 (23.7% of total)",
+                    "Your spending is concentrated in few categories (60.8% in top 3 categories)",
+                    "⚠️ High spending in Beverages: 23.7% of total budget",
+                    "Consider reducing beverage expenses to save money"
+                ],
+                llm_advice: `Based on your spending patterns, here are personalized recommendations:
+
+1. **BUDGET RECOMMENDATIONS**: Consider allocating 20% for beverages, 15% for dairy, and 10% for snacks.
+
+2. **MONEY-SAVING TIPS**: Buy beverages in bulk, look for dairy sales, and limit snack purchases.
+
+3. **FINANCIAL HEALTH INSIGHTS**: Your spending shows good variety but beverages are high. Consider meal planning.
+
+4. **ACTIONABLE NEXT STEPS**: Set monthly beverage budget, compare prices, and use coupons for dairy products.`,
+                anomalies: [
+                    {
+                        type: 'expensive_item',
+                        item: {name: 'Premium Coffee', price: 15.99},
+                        reason: 'Price ($15.99) is significantly above average ($8.43)'
+                    }
+                ]
+            };
+            
+            document.getElementById('receiptImage').src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y4ZjlmYSIvPgogIDx0ZXh0IHg9IjIwMCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMxZjc3YjQiPlN1cGVyTWFydDwvdGV4dD4KICA8dGV4dCB4PSIyMDAiIHk9IjYwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM2NjYiPjAxLzE1LzI0IDE0OjIzPC90ZXh0PgogIDxsaW5lIHgxPSI1MCIgeTE9IjgwIiB4Mj0iMzUwIiB5Mj0iODAiIHN0cm9rZT0iI2RkZCIvPgogIDx0ZXh0IHg9IjUwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzMzMyI+T3JnYW5pYyBNaWxrLi4uLi4uLi4uLi4uLi4uJDQuOTk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjEyMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5XaG9sZSBXaGVhdCBCcmVhZC4uLi4uLi4uJDMuNDk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE0MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5DaGlja2VuIEJyZWFzdC4uLi4uLi4uLi4uJDEyLjk5PC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIxNjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzMzMyI+RnJlc2ggQXBwbGVzLi4uLi4uLi4uLi4uLi4uJDUuOTk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5QcmVtaXVtIENvZmZlZS4uLi4uLi4uLi4uLi4uJDE1Ljk5PC90ZXh0PgogIDxsaW5lIHgxPSI1MCIgeTE9IjIwMCIgeDI9IjM1MCIgeTI9IjIwMCIgc3Ryb2tlPSIjZGRkIi8+CiAgPHRleHQgeD0iNTAiIHk9IjIyMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEyIiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iIzMzMyI+VE9UQUw6ICAgICAgICAgICAgICAgICAgICAgJDY3LjQzPC90ZXh0Pgo8L3N2Zz4=';
+            
+            displayResults(supermarketData);
+        }
+        
+        function showRestaurantDemo() {
+            const restaurantData = {
+                receipt_info: {
+                    merchant: 'Pizza Palace',
+                    date: '2024-01-20',
+                    total: 45.67,
+                    item_count: 5
+                },
+                items: [
+                    {name: 'Large Pepperoni Pizza', price: 18.99, category: 'restaurant', quantity: 1},
+                    {name: 'Caesar Salad', price: 8.99, category: 'restaurant', quantity: 1},
+                    {name: 'Garlic Bread', price: 6.99, category: 'restaurant', quantity: 1},
+                    {name: 'Soft Drinks', price: 4.50, category: 'beverages', quantity: 2},
+                    {name: 'Tiramisu Dessert', price: 6.20, category: 'restaurant', quantity: 1}
+                ],
+                category_summary: {
+                    categories: {
+                        restaurant: {total: 41.17, percentage: 90.2, item_count: 4},
+                        beverages: {total: 4.50, percentage: 9.8, item_count: 1}
+                    },
+                    total_spending: 45.67,
+                    total_items: 5
+                },
+                insights: [
+                    "Restaurant dining represents 90.2% of your spending",
+                    "Average cost per restaurant item: $10.29",
+                    "Beverages are only 9.8% of total bill",
+                    "Consider sharing larger portions to reduce costs"
+                ],
+                llm_advice: `Restaurant Spending Analysis:
+
+1. **DINING BUDGET**: This meal represents significant entertainment spending. Consider setting a monthly restaurant budget.
+
+2. **MONEY-SAVING TIPS**: 
+   - Look for combo deals or lunch specials
+   - Share appetizers and desserts
+   - Consider takeout to avoid service fees
+
+3. **HEALTH & COST BALANCE**: Including salad was a good choice. Continue balancing indulgence with healthier options.
+
+4. **RECOMMENDATIONS**: 
+   - Set weekly restaurant limits
+   - Explore happy hour specials
+   - Consider cooking similar meals at home`,
+                anomalies: [
+                    {
+                        type: 'high_restaurant_spending',
+                        item: {name: 'Large Pepperoni Pizza', price: 18.99},
+                        reason: 'Single restaurant item represents 41.6% of total bill'
+                    }
+                ]
+            };
+            
+            document.getElementById('receiptImage').src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2Y4ZjlmYSIvPgogIDx0ZXh0IHg9IjIwMCIgeT0iNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9ImJvbGQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNlNzQ0MjMiPlBpenphIFBhbGFjZTwvdGV4dD4KICA8dGV4dCB4PSIyMDAiIHk9IjYwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTIiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM2NjYiPjAxLzIwLzI0IDE5OjQ1PC90ZXh0PgogIDxsaW5lIHgxPSI1MCIgeTE9IjgwIiB4Mj0iMzUwIiB5Mj0iODAiIHN0cm9rZT0iI2RkZCIvPgogIDx0ZXh0IHg9IjUwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzMzMyI+TGFyZ2UgUGVwcGVyb25pIFBpenphLi4uJDE4Ljk5PC90ZXh0PgogIDx0ZXh0IHg9IjUwIiB5PSIxMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMCIgZmlsbD0iIzMzMyI+Q2Vhc2VyIFNhbGFkLi4uLi4uLi4uLi4uJDguOTk8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE0MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5HYXJsaWMgQnJlYWQuLi4uLi4uLi4uLi4uLi4kNi45OTwvdGV4dD4KICA8dGV4dCB4PSI1MCIgeT0iMTYwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTAiIGZpbGw9IiMzMzMiPlNvZnQgRHJpbmtzICgyKS4uLi4uLi4uLi4uJDQuNTA8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjE4MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjMzMzIj5UaXJhbWlzdSBEZXNzZXJ0Li4uLi4uLi4kNi4yMDwvdGV4dD4KICA8bGluZSB4MT0iNTAiIHkxPSIyMDAiIHgyPSIzNTAiIHkyPSIyMDAiIHN0cm9rZT0iI2RkZCIvPgogIDx0ZXh0IHg9IjUwIiB5PSIyMjAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZm9udC13ZWlnaHQ9ImJvbGQiIGZpbGw9IiMzMzMiPlNVQlRPVEFMOiAkNDUuNjc8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjI0MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjEwIiBmaWxsPSIjNjY2Ij5UYXggKDYuNzUlKSAuLi4uLi4uLi4uLi4uLi4uJDMuMDc8L3RleHQ+CiAgPHRleHQgeD0iNTAiIHk9IjI2MCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjE0IiBmb250LXdlaWdodD0iYm9sZCIgZmlsbD0iI2U3NDQyMyI+VE9UQUw6ICAgICAgICAgICAgICAgICQ0NS42NzwvdGV4dD4KPC9zdmc+';
+            
+            displayResults(restaurantData);
+        }
+        
+        function displayResults(data) {
+            // Show results section
+            document.getElementById('results').style.display = 'block';
+            
+            // Update metrics
+            document.getElementById('totalSpending').textContent = `$${data.receipt_info.total.toFixed(2)}`;
+            document.getElementById('itemCount').textContent = data.receipt_info.item_count;
+            document.getElementById('categoryCount').textContent = Object.keys(data.category_summary.categories).length;
+            document.getElementById('merchant').textContent = data.receipt_info.merchant;
+            
+            // Update category table
+            const categoryTable = document.querySelector('#categoryTable tbody');
+            categoryTable.innerHTML = '';
+            
+            const categories = [];
+            for (const [category, info] of Object.entries(data.category_summary.categories)) {
+                const row = categoryTable.insertRow();
+                row.innerHTML = `
+                    <td>${category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</td>
+                    <td>$${info.total.toFixed(2)}</td>
+                    <td>${info.percentage}%</td>
+                    <td>${info.item_count}</td>
+                `;
+                categories.push({
+                    name: category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+                    total: info.total,
+                    percentage: info.percentage
+                });
+            }
+            
+            // Update items table
+            const itemsTable = document.querySelector('#itemsTable tbody');
+            itemsTable.innerHTML = '';
+            
+            data.items.forEach(item => {
+                const row = itemsTable.insertRow();
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.category.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>${item.quantity}</td>
+                `;
+            });
+            
+            // Update insights
+            const insightsDiv = document.getElementById('insights');
+            insightsDiv.innerHTML = '';
+            data.insights.forEach(insight => {
+                const div = document.createElement('div');
+                div.className = 'insight-box';
+                div.textContent = insight;
+                insightsDiv.appendChild(div);
+            });
+            
+            // Update anomalies
+            const anomaliesDiv = document.getElementById('anomalies');
+            anomaliesDiv.innerHTML = '';
+            if (data.anomalies && data.anomalies.length > 0) {
+                data.anomalies.forEach(anomaly => {
+                    const div = document.createElement('div');
+                    div.className = 'anomaly-box';
+                    div.innerHTML = `
+                        <strong>${anomaly.type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase())}:</strong> 
+                        ${anomaly.item.name} - $${anomaly.item.price.toFixed(2)}<br>
+                        <em>Reason: ${anomaly.reason}</em>
+                    `;
+                    anomaliesDiv.appendChild(div);
+                });
+            } else {
+                anomaliesDiv.innerHTML = '<p>No anomalies detected.</p>';
+            }
+            
+            // Update AI advice
+            document.getElementById('aiAdvice').innerHTML = data.llm_advice.replace(/\n/g, '<br>');
+            
+            // Create charts
+            createCharts(categories);
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function createCharts(categories) {
+            // Destroy existing charts
+            if (pieChart) pieChart.destroy();
+            if (barChart) barChart.destroy();
+            
+            // Pie Chart
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            pieChart = new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: categories.map(c => c.name),
+                    datasets: [{
+                        data: categories.map(c => c.total),
+                        backgroundColor: [
+                            '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                            '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+            
+            // Bar Chart
+            const barCtx = document.getElementById('barChart').getContext('2d');
+            barChart = new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: categories.map(c => c.name),
+                    datasets: [{
+                        label: 'Amount ($)',
+                        data: categories.map(c => c.total),
+                        backgroundColor: '#1f77b4'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
